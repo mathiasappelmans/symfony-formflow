@@ -1,0 +1,73 @@
+{% set steps = steps|default([]) %}
+{% set current_step = form.vars.cursor.currentStep %}
+{% set current_position = form.vars.steps[current_step].position %}
+{% set timeline_steps = [] %}
+
+{% for step in steps %}
+    {% set step_name = step.id %}
+    {% set step_label = step.label %}
+
+    {% if form.vars.steps[step_name] is defined and not form.vars.steps[step_name].is_skipped %}
+        {% set timeline_steps = timeline_steps|merge([{
+            name: step_name,
+            label: step_label,
+            vars: form.vars.steps[step_name],
+        }]) %}
+    {% endif %}
+{% endfor %}
+
+<div class="mb-4 rounded border bg-light px-4 py-4 shadow-sm">
+    <div class="d-flex flex-wrap align-items-center gap-3 gap-md-4">
+        {% for step in timeline_steps %}
+            {% set is_completed = step.vars.position < current_position %}
+            {% set is_current = step.name == current_step %}
+
+            {% set indicator_classes = [
+                'd-flex align-items-center justify-content-center rounded-circle border fw-semibold',
+                'step-indicator',
+                is_completed ? 'bg-primary border-primary text-white' : '',
+                (not is_completed and is_current) ? 'border-primary bg-primary bg-opacity-10 text-primary' : '',
+                (not is_completed and not is_current) ? 'border-secondary bg-white text-secondary' : '',
+            ] %}
+
+            <div class="d-flex align-items-center gap-2">
+                <div class="position-relative d-flex align-items-center">
+                    {% if not loop.first %}
+                        <span class="position-absolute end-100 top-50 translate-middle-y d-none d-md-block"
+                              style="height:2px;width:3.5rem;
+                                  background-color: {{ is_completed ? 'var(--bs-primary)' : 'var(--bs-secondary)' }};">
+                        </span>
+                    {% endif %}
+
+                    <div class="{{ indicator_classes|filter(v => v)|join(' ') }}"
+                         style="width:2.5rem;height:2.5rem;font-size:.875rem;">
+                        {% if is_completed %}
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 12.5 10 16.5 18.5 7.5"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round" />
+                            </svg>
+                        {% else %}
+                            {{ step.vars.position }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="min-width:7rem;">
+                    <div class="text-uppercase small fw-semibold text-secondary">
+                        {{ step.label }}
+                    </div>
+                </div>
+            </div>
+
+            {% if not loop.last %}
+                <div class="d-none d-md-block flex-fill border-bottom border-dashed"
+                     style="border-color: {{ is_completed ? 'var(--bs-primary)' : 'var(--bs-secondary)' }};"
+                >
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>

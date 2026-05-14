@@ -1,0 +1,22 @@
+<div class="container mt-5">
+    {% set steps = [
+        {id: 'project', label: 'Projet'},
+        {id: 'finance', label: 'Finance'},
+        {id: 'situation', label: 'Situation'},
+    ] %}
+
+    {{ include('home/progress.html.twig', {
+        steps: steps
+    }) }}
+
+    <div class="row">
+        <div class="col">
+            <div class="card bg-light">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
